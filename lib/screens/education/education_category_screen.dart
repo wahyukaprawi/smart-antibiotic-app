@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
@@ -117,7 +117,7 @@ class _EducationCategoryScreenState extends State<EducationCategoryScreen> {
     }
 
     return ListView.builder(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.only(bottom: 40),
       itemCount: provider.categories.length,
       itemBuilder: (context, index) {
         final category = provider.categories[index];
@@ -174,7 +174,7 @@ class _EducationCategoryScreenState extends State<EducationCategoryScreen> {
     }
 
     return ListView.builder(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.only(bottom: 40),
       itemCount: provider.searchResults.length,
       itemBuilder: (context, index) {
         final category = provider.searchResults[index];

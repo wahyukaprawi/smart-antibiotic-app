@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
@@ -96,7 +96,7 @@ class _EducationAntibiotikScreenState extends State<EducationAntibiotikScreen> {
     }
 
     return ListView.builder(
-      padding: EdgeInsets.zero,
+      padding: const EdgeInsets.only(bottom: 40),
       itemCount: provider.antibiotics.length,
       itemBuilder: (context, index) {
         final antibiotic = provider.antibiotics[index];

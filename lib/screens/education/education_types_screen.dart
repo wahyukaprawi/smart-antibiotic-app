@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:smart_antibiotic/services/education_tts_service.dart';
+import 'package:smart_antibiotic/utils/education_audio_page.dart';
 import 'package:smart_antibiotic/utils/custom_list_card.dart';
 
 import '../../utils/app_assets.dart';
@@ -14,18 +16,53 @@ class EducationTypesScreen extends StatefulWidget {
   State<EducationTypesScreen> createState() => _EducationTypesScreenState();
 }
 
-class _EducationTypesScreenState extends State<EducationTypesScreen> {
+const String _intro =
+    'Antibiotik membunuh atau menghentikan pertumbuhan bakteri dengan cara berbeda, dan dikelompokkan menjadi golongan berdasarkan kemiripan struktur dan cara kerjanya. (Werth, 2026)';
+const String _note =
+    'Setiap golongan memiliki spektrum dan cara kerja yang berbeda. Antibiotik hanya untuk infeksi bakteri, bukan infeksi virus seperti flu. (Werth, 2026)';
+
+class _EducationTypesScreenState extends State<EducationTypesScreen>
+    with EducationAudioPage {
   bool _isLoading = true;
+
+  @override
+  String get audioPageTitle => 'Jenis-jenis Antibiotik';
+
+  @override
+  List<EducationAudioSection> buildAudioSections() {
+    String speak(String text) => EducationAudioPage.withoutCitation(text);
+    return [
+      EducationAudioSection(title: 'Pengantar', lines: [speak(_intro)]),
+      for (final type in _types)
+        EducationAudioSection(
+          title: type['title']!,
+          lines: [
+            '${type['title']}.',
+            'Golongan: ${type['group']}.',
+            'Contoh: ${type['example']}.',
+          ],
+        ),
+      EducationAudioSection(title: 'Catatan', lines: [speak(_note)]),
+    ];
+  }
+
+  @override
+  void dispose() {
+    disposeAudio();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
+    initAudio();
     _fetchData();
   }
 
   Future<void> _fetchData() async {
     await Future.delayed(const Duration(milliseconds: 600));
     if (mounted) {
+      prepareAudio();
       setState(() {
         _isLoading = false;
       });
@@ -45,11 +82,14 @@ class _EducationTypesScreenState extends State<EducationTypesScreen> {
           children: [
             _buildHeader(context, isLoading: _isLoading),
             Expanded(
-              child: SingleChildScrollView(
-                child: _isLoading
-                    ? _buildShimmerContent()
-                    : _buildContent(context),
-              ),
+              child: _isLoading
+                  ? SingleChildScrollView(child: _buildShimmerContent())
+                  : buildAudioBody(
+                      builder: (bottomPadding) => SingleChildScrollView(
+                        padding: EdgeInsets.only(bottom: bottomPadding),
+                        child: _buildContent(context, this),
+                      ),
+                    ),
             ),
           ],
         ),
@@ -276,93 +316,161 @@ Widget _buildHeader(BuildContext context, {required bool isLoading}) {
   );
 }
 
-Widget _buildContent(BuildContext context) {
+Widget _buildContent(BuildContext context, EducationAudioPage audio) {
   return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 20),
     child: Column(
       children: [
-        const SizedBox(height: 26),
-        Text(
-          'Antibiotik membunuh atau menghentikan pertumbuhan bakteri dengan cara berbeda:',
-          style: AppTextStyles.bodyMedium.copyWith(fontSize: 18),
+        const SizedBox(height: 20),
+        audio.buildListenCard(),
+        const SizedBox(height: 22),
+        audio.audioSection(
+          0,
+          borderRadius: 6,
+          child: Text(
+            _intro,
+            style: AppTextStyles.bodyMedium.copyWith(fontSize: 18),
+          ),
         ),
         const SizedBox(height: 16),
-        _buildList(context),
-        const SizedBox(height: 12),
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: AppColors.surfaceAccent,
-            border: Border.all(color: AppColors.primary, width: 1.5),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            child: Row(
-              children: [
-                Image.asset(imgShield, height: 50),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Setiap antibiotik memiliki spektrum dan cara kerja yang berbeda.',
-                        style: AppTextStyles.bodyMedium.copyWith(height: 1.3),
-                      ),
-                    ],
+        _buildList(context, audio),
+        const SizedBox(height: 30),
+        audio.audioSection(
+          6,
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceAccent,
+              border: Border.all(color: AppColors.primary, width: 1.5),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              child: Row(
+                children: [
+                  Image.asset(imgShield, height: 50),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _note,
+                          style: AppTextStyles.bodyMedium.copyWith(height: 1.3),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
+        const SizedBox(height: 60),
       ],
     ),
   );
 }
 
-Widget _buildList(BuildContext context) {
-  final item = [
-    {
-      'title': 'Merusak dinding pelindung bakteri',
-      'subtitle': 'Contoh: Penisilin, amoksisilin',
-      'image': Image.asset(imgBarrier),
-    },
-    {
-      'title': 'Menghentikan pembuatan protein bakteri',
-      'subtitle': 'Contoh: Tetrasiklin, azitromisin',
-      'image': Image.asset(imgMicrobe),
-    },
-    {
-      'title': 'Mengganggu DNA bakteri',
-      'subtitle': 'Contoh: Siprofloksasin, levofloksasin',
-      'image': Image.asset(imgDNA),
-    },
-    {
-      'title': 'Menghambat bakteri membuat zat penting (asam folat)',
-      'subtitle': 'Contoh: Sulfonamida, kotrimoksazol',
-      'image': Image.asset(imgMolecule),
-    },
-  ];
+const List<Map<String, String>> _types = [
+  {
+    'title': 'Merusak dinding sel bakteri',
+    'group': 'Beta-laktam (penisilin, sefalosporin, karbapenem), glikopeptida',
+    'example': 'Amoksisilin, sefazolin, meropenem; vankomisin',
+    'image': imgTypeCellWall,
+  },
+  {
+    'title': 'Merusak membran sel bakteri',
+    'group': 'Lipopeptida siklik, polimiksin',
+    'example': 'Daptomisin, kolistin',
+    'image': imgTypeCellMembrane,
+  },
+  {
+    'title': 'Menghambat sintesis protein',
+    'group':
+        'Tetrasiklin, makrolida, aminoglikosida, linkosamida, oksazolidinon',
+    'example': 'Doksisiklin, azitromisin, gentamisin, klindamisin, linezolid',
+    'image': imgTypeProteinSynthesis,
+  },
+  {
+    'title': 'Mengganggu DNA bakteri',
+    'group': 'Fluorokuinolon',
+    'example': 'Siprofloksasin, levofloksasin',
+    'image': imgTypeDna,
+  },
+  {
+    'title': 'Menghambat pembuatan asam folat',
+    'group': 'Sulfonamida, trimetoprim',
+    'example': 'Sulfametoksazol, kotrimoksazol',
+    'image': imgTypeFolicAcid,
+  },
+];
 
-  return ListView.builder(
-    shrinkWrap: true,
-    physics: const NeverScrollableScrollPhysics(),
-    itemCount: item.length,
-    padding: EdgeInsets.zero,
-    itemBuilder: (context, index) {
-      final menu = item[index];
+Widget _buildList(BuildContext context, EducationAudioPage audio) {
+  const item = _types;
 
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 10),
-        child: CustomListCard(
-          title: menu['title'] as String,
-          subtitle: menu['subtitle'] as String,
-          image: menu['image'] as Image,
-          color: const Color(0xFFE0EDFA),
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      ListView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: item.length,
+        padding: EdgeInsets.zero,
+        itemBuilder: (context, index) {
+          final menu = item[index];
+
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: audio.audioSection(
+              index + 1,
+              borderRadius: 12,
+              child: CustomListCard(
+                backgroundColor: audio.isCurrentAudioSection(index + 1)
+                    ? AppColors.surfaceAccent
+                    : null,
+                title: menu['title']!,
+                image: Image.asset(menu['image']!),
+                color: audio.isCurrentAudioSection(index + 1)
+                    ? AppColors.surfacePrimary
+                    : const Color(0xFFE0EDFA),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                content: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildLabeledText('Golongan', menu['group']!),
+                    const SizedBox(height: 2),
+                    _buildLabeledText('Contoh', menu['example']!),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+      Text(
+        '(Patel et al., 2023; Werth, 2026)',
+        style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+      ),
+    ],
+  );
+}
+
+Widget _buildLabeledText(String label, String value) {
+  return Text.rich(
+    TextSpan(
+      children: [
+        TextSpan(
+          text: '$label: ',
+          style: const TextStyle(fontWeight: FontWeight.bold),
         ),
-      );
-    },
+        TextSpan(text: value),
+      ],
+    ),
+    style: AppTextStyles.bodyMedium.copyWith(
+      fontSize: 15,
+      height: 1.35,
+      color: AppColors.textSecondary,
+    ),
   );
 }

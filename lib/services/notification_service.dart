@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:smart_antibiotic/services/medicine_history_service.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -39,12 +39,16 @@ class NotificationService {
   static const String _channelDescription = 'Notifikasi pengingat obat';
 
   static const Map<String, String> _soundResources = {
-    'Nada Standar': 'y_que_fue',
-    'Melodi Lembut': 'cartel',
-    'Suara Alam': 'barudak_phonk',
+    'Klasik': 'klasik',
+    'Digital': 'digital',
+    'Melodi': 'melodi',
+
+    'Nada Standar': 'klasik',
+    'Melodi Lembut': 'digital',
+    'Suara Alam': 'melodi',
   };
 
-  static const String _defaultSoundResource = 'y_que_fue';
+  static const String _defaultSoundResource = 'klasik';
 
   LocalStorageService? _localStorage;
 
@@ -389,14 +393,14 @@ class NotificationService {
 
   String _getChannelName(String soundResource) {
     switch (soundResource) {
-      case 'y_que_fue':
-        return 'Medicine Reminder - Nada Standar';
+      case 'klasik':
+        return 'Medicine Reminder - Klasik';
 
-      case 'cartel':
-        return 'Medicine Reminder - Melodi Lembut';
+      case 'digital':
+        return 'Medicine Reminder - Digital';
 
-      case 'barudak_phonk':
-        return 'Medicine Reminder - Suara Alam';
+      case 'melodi':
+        return 'Medicine Reminder - Melodi';
 
       default:
         return _channelName;

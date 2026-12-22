@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:smart_antibiotic/utils/app_text.dart';
 import 'package:smart_antibiotic/utils/custom_tile_animated.dart';
@@ -27,9 +27,9 @@ class OnboardingReminderSoundContentState
   final AudioPlayer _audioPlayer = AudioPlayer();
 
   final List<Map<String, String>> soundList = [
-    {'name': 'Nada Standar', 'path': yQueFue},
-    {'name': 'Melodi Lembut', 'path': cartel},
-    {'name': 'Suara Alam', 'path': barudakPhonk},
+    {'name': 'Klasik', 'path': soundKlasik},
+    {'name': 'Digital', 'path': soundDigital},
+    {'name': 'Melodi', 'path': soundMelodi},
   ];
 
   @override

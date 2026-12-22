@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
@@ -639,7 +639,7 @@ class _HomeEducationSection extends StatelessWidget {
           child: Row(
             children: [
               CustomEducationCard(
-                title: 'Apa itu Antibiotik?',
+                title: 'Apa itu\nAntibiotik?',
                 image: Image.asset(imgEdu1),
                 colorCard: const Color(0xFFE3EFFD),
                 colorText: const Color(0xFF1A61CB),
@@ -648,7 +648,7 @@ class _HomeEducationSection extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               CustomEducationCard(
-                title: 'Jenis-Jenis Antibiotik',
+                title: 'Jenis-Jenis\nAntibiotik',
                 image: Image.asset(imgEdu2),
                 colorCard: const Color(0xFFE2F5F1),
                 colorText: const Color(0xFF076151),
@@ -656,7 +656,7 @@ class _HomeEducationSection extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               CustomEducationCard(
-                title: 'Kapan Diperlukan?',
+                title: 'Kapan\nDiperlukan?',
                 image: Image.asset(imgEdu3),
                 colorCard: const Color(0xFFFEECD5),
                 colorText: const Color(0xFF8D4402),
@@ -665,7 +665,7 @@ class _HomeEducationSection extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               CustomEducationCard(
-                title: 'Cara\nPenggunaan Antibiotik',
+                title: 'Cara\nPenggunaan\nAntibiotik',
                 image: Image.asset(imgEdu4),
                 colorCard: const Color(0xFFE7E5FE),
                 colorText: const Color(0xFF4A29A3),
@@ -673,7 +673,7 @@ class _HomeEducationSection extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               CustomEducationCard(
-                title: 'Resistensi Antibiotik',
+                title: 'Resistensi\nAntibiotik',
                 image: Image.asset(imgEdu5),
                 colorCard: const Color(0xFFFEE1E3),
                 colorText: const Color(0xFFAA2125),
@@ -682,7 +682,7 @@ class _HomeEducationSection extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               CustomEducationCard(
-                title: 'Kategori Antibiotik',
+                title: 'Kategori\nAntibiotik',
                 image: Image.asset(imgEdu6),
                 colorCard: const Color(0xFFE1F6F9),
                 colorText: const Color(0xFF0C6C79),

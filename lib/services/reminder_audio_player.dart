@@ -1,5 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 
+import '../services/education_tts_service.dart';
 import '../services/local_storage_service.dart';
 
 class ReminderAudioPlayer {
@@ -15,12 +16,16 @@ class ReminderAudioPlayer {
   bool _isMuted = false;
 
   static const Map<String, String> _soundResources = {
-    'Nada Standar': 'y_que_fue',
-    'Melodi Lembut': 'cartel',
-    'Suara Alam': 'barudak_phonk',
+    'Klasik': 'klasik',
+    'Digital': 'digital',
+    'Melodi': 'melodi',
+
+    'Nada Standar': 'klasik',
+    'Melodi Lembut': 'digital',
+    'Suara Alam': 'melodi',
   };
 
-  static const String _defaultSoundResource = 'y_que_fue';
+  static const String _defaultSoundResource = 'klasik';
 
   void setLocalStorage(LocalStorageService localStorage) {
     _localStorage = localStorage;
@@ -50,6 +55,10 @@ class ReminderAudioPlayer {
   Future<void> play() async {
     _isMuted = false;
 
+    try {
+      await EducationTtsService.instance.stop();
+    } catch (_) {}
+
     await initialize();
 
     final soundResource = _getSoundResourceName();
@@ -78,8 +87,7 @@ class ReminderAudioPlayer {
         await _player.resume();
         return;
       }
-    } catch (_) {
-    }
+    } catch (_) {}
 
     final soundResource = _getSoundResourceName();
 

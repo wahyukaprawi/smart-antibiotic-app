@@ -1,7 +1,7 @@
 // Sounds
-const yQueFue = 'assets/sounds/y_que_fue.mp3';
-const cartel = 'assets/sounds/cartel.mp3';
-const barudakPhonk = 'assets/sounds/barudak_phonk.mp3';
+const soundKlasik = 'assets/sounds/klasik.mp3';
+const soundDigital = 'assets/sounds/digital.mp3';
+const soundMelodi = 'assets/sounds/melodi.mp3';
 
 // GIF
 const audioWave = 'assets/gif/audio_wave.gif';
@@ -41,6 +41,8 @@ const imgPermissionStep4Banner =
     'assets/images/img_permission_step4_banner.png';
 const imgLight = 'assets/images/img_light.png';
 const imgShield = 'assets/images/img_shield.png';
+const imgShieldDefinition = 'assets/images/img_shield_definition.png';
+const imgShieldResistance = 'assets/images/img_shield_resistance.png';
 const imgAlert = 'assets/images/img_alert.png';
 const imgResistance = 'assets/images/img_resistance.png';
 const imgBarrier = 'assets/images/img_barrier.png';
@@ -57,6 +59,34 @@ const imgPills = 'assets/images/img_pills.png';
 const imgPeople = 'assets/images/img_people.png';
 const imgManyPills = 'assets/images/img_many_pills.png';
 const imgThumbnail = 'assets/images/img_thumbnail.png';
+
+const imgTypeCellWall = 'assets/images/img_type_cell_wall.png';
+const imgTypeCellMembrane = 'assets/images/img_type_cell_membrane.png';
+const imgTypeProteinSynthesis = 'assets/images/img_type_protein_synthesis.png';
+const imgTypeDna = 'assets/images/img_type_dna.png';
+const imgTypeFolicAcid = 'assets/images/img_type_folic_acid.png';
+
+const imgDiseaseTuberculosis = 'assets/images/img_disease_tuberculosis.png';
+const imgDiseaseTyphoid = 'assets/images/img_disease_typhoid.png';
+const imgDiseaseGonorrhea = 'assets/images/img_disease_gonorrhea.png';
+const imgDiseaseSyphilis = 'assets/images/img_disease_syphilis.png';
+const imgDiseaseUti = 'assets/images/img_disease_uti.png';
+const imgDiseasePneumonia = 'assets/images/img_disease_pneumonia.png';
+const imgDiseaseStrepThroat = 'assets/images/img_disease_strep_throat.png';
+const imgDiseaseCholera = 'assets/images/img_disease_cholera.png';
+const imgDiseaseLeprosy = 'assets/images/img_disease_leprosy.png';
+const imgDiseaseLeptospirosis = 'assets/images/img_disease_leptospirosis.png';
+
+const imgUsagePrescription = 'assets/images/img_usage_prescription.png';
+const imgUsageDosage = 'assets/images/img_usage_dosage.png';
+const imgUsageOnTime = 'assets/images/img_usage_on_time.png';
+const imgUsageComplete = 'assets/images/img_usage_complete.png';
+const imgUsageNoSharing = 'assets/images/img_usage_no_sharing.png';
+const imgUsageNoLeftover = 'assets/images/img_usage_no_leftover.png';
+const imgUsageMeal = 'assets/images/img_usage_meal.png';
+const imgUsageNoDouble = 'assets/images/img_usage_no_double.png';
+const imgUsageSideEffect = 'assets/images/img_usage_side_effect.png';
+const imgUsageStorage = 'assets/images/img_usage_storage.png';
 
 // Icons
 const icLogo = 'assets/icons/ic_logo.png';

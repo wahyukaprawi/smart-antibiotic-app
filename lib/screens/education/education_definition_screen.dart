@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:smart_antibiotic/services/education_tts_service.dart';
 import 'package:smart_antibiotic/utils/app_assets.dart';
+import 'package:smart_antibiotic/utils/education_audio_page.dart';
 
 import '../../utils/app_colors.dart';
 import '../../utils/app_text.dart';
@@ -14,22 +16,59 @@ class EducationDefinitionScreen extends StatefulWidget {
       _EducationDefinitionScreenState();
 }
 
-class _EducationDefinitionScreenState extends State<EducationDefinitionScreen> {
+const String _paragraph1 =
+    'Antibiotik adalah senyawa yang menyasar bakteri, sehingga dipakai untuk mengobati dan mencegah infeksi bakteri. Secara teknis, istilah ini awalnya hanya untuk antimikroba yang berasal dari bakteri atau jamur, tetapi kini sering dipakai bersinonim dengan obat antibakteri. (Patel et al., 2023; Werth, 2026)';
+const String _paragraph2 =
+    'Antibiotik hanya digunakan bila ada bukti klinis atau laboratorium yang menunjukkan infeksi bakteri. Penggunaan untuk penyakit virus umumnya tidak tepat dan hanya menambah risiko komplikasi serta resistensi tanpa manfaat. (Werth, 2026)';
+const String _paragraph3 =
+    'Berdasarkan efeknya, antibiotik disebut bakterisidal (membunuh bakteri) atau bakteriostatik (menghambat pertumbuhan bakteri). Batas keduanya tidak mutlak, karena antibiotik bakteriostatik dapat membunuh sebagian bakteri yang peka, dan sebaliknya. (Werth, 2026)';
+const String _reminder = 'Antibiotik hanya melawan bakteri, bukan virus.';
+
+class _EducationDefinitionScreenState extends State<EducationDefinitionScreen>
+    with EducationAudioPage {
   bool _isLoading = true;
+
+  @override
+  String get audioPageTitle => 'Apa itu Antibiotik?';
+
+  @override
+  List<EducationAudioSection> buildAudioSections() {
+    String speak(String text) => EducationAudioPage.withoutCitation(text);
+    return [
+      EducationAudioSection(title: 'Pengertian', lines: [speak(_paragraph1)]),
+      EducationAudioSection(
+        title: 'Kapan digunakan',
+        lines: [speak(_paragraph2)],
+      ),
+      EducationAudioSection(
+        title: 'Bakterisidal & bakteriostatik',
+        lines: [speak(_paragraph3)],
+      ),
+      EducationAudioSection(title: 'Ingat!', lines: ['Ingat! $_reminder']),
+    ];
+  }
 
   @override
   void initState() {
     super.initState();
+    initAudio();
     _fetchData();
   }
 
   Future<void> _fetchData() async {
     await Future.delayed(const Duration(milliseconds: 600));
     if (mounted) {
+      prepareAudio();
       setState(() {
         _isLoading = false;
       });
     }
+  }
+
+  @override
+  void dispose() {
+    disposeAudio();
+    super.dispose();
   }
 
   @override
@@ -45,9 +84,14 @@ class _EducationDefinitionScreenState extends State<EducationDefinitionScreen> {
           children: [
             _buildHeader(context, isLoading: _isLoading),
             Expanded(
-              child: SingleChildScrollView(
-                child: _isLoading ? _buildShimmerContent() : _buildContent(),
-              ),
+              child: _isLoading
+                  ? SingleChildScrollView(child: _buildShimmerContent())
+                  : buildAudioBody(
+                      builder: (bottomPadding) => SingleChildScrollView(
+                        padding: EdgeInsets.only(bottom: bottomPadding),
+                        child: _buildContent(this),
+                      ),
+                    ),
             ),
           ],
         ),
@@ -282,12 +326,14 @@ Widget _buildHeader(BuildContext context, {required bool isLoading}) {
   );
 }
 
-Widget _buildContent() {
+Widget _buildContent(EducationAudioPage audio) {
   return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 20),
     child: Column(
       children: [
-        const SizedBox(height: 26),
+        const SizedBox(height: 20),
+        audio.buildListenCard(),
+        const SizedBox(height: 22),
         Container(
           width: 120,
           height: 120,
@@ -311,66 +357,88 @@ Widget _buildContent() {
             padding: const EdgeInsets.all(20),
             child: Column(
               children: [
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'Antibiotik ',
-                        style: AppTextStyles.bodyLarge,
-                      ),
-                      TextSpan(
-                        text:
-                            'adalah obat yang digunakan untuk mengobati infeksi yang disebabkan oleh bakteri.',
-                        style: AppTextStyles.bodyMedium.copyWith(fontSize: 18),
-                      ),
-                    ],
+                audio.audioSection(
+                  0,
+                  borderRadius: 6,
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: 'Antibiotik ',
+                          style: AppTextStyles.bodyLarge,
+                        ),
+                        TextSpan(
+                          text: _paragraph1.substring('Antibiotik '.length),
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            fontSize: 18,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  'Antibiotik tidak bekerja untuk infeksi yang disebabkan oleh virus seperti flu atau pilek.',
-                  style: AppTextStyles.bodyMedium.copyWith(fontSize: 18),
+                audio.audioSection(
+                  1,
+                  borderRadius: 6,
+                  child: Text(
+                    _paragraph2,
+                    style: AppTextStyles.bodyMedium.copyWith(fontSize: 18),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                audio.audioSection(
+                  2,
+                  borderRadius: 6,
+                  child: Text(
+                    _paragraph3,
+                    style: AppTextStyles.bodyMedium.copyWith(fontSize: 18),
+                  ),
                 ),
               ],
             ),
           ),
         ),
         const SizedBox(height: 22),
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: AppColors.surfaceAccent,
-            border: Border.all(color: AppColors.primary, width: 1.5),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-            child: Row(
-              children: [
-                Image.asset(imgLight, height: 60),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Ingat!',
-                        style: AppTextStyles.bodyMedium.copyWith(
-                          fontWeight: FontWeight.bold,
+        audio.audioSection(
+          3,
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceAccent,
+              border: Border.all(color: AppColors.primary, width: 1.5),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              child: Row(
+                children: [
+                  Image.asset(imgShieldDefinition, height: 60),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Ingat!',
+                          style: AppTextStyles.bodyMedium.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'Antibiotik hanya melawan bakteri, bukan virus.',
-                        style: AppTextStyles.bodyMedium.copyWith(height: 1.3),
-                      ),
-                    ],
+                        const SizedBox(height: 2),
+                        Text(
+                          _reminder,
+                          style: AppTextStyles.bodyMedium.copyWith(height: 1.3),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
+        const SizedBox(height: 60),
       ],
     ),
   );

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:smart_antibiotic/utils/app_text.dart';
 
 class CustomEducationCard extends StatelessWidget {
@@ -36,18 +36,26 @@ class CustomEducationCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              title,
-              style: AppTextStyles.bodyMedium.copyWith(
-                color: colorText,
-                fontWeight: FontWeight.bold,
+            SizedBox(
+              width: double.infinity,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.topLeft,
+                child: Text(
+                  title,
+                  softWrap: false,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: colorText,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
             ),
-            Spacer(),
-            image,
-            Spacer(),
+            Expanded(
+              child: Center(
+                child: FittedBox(fit: BoxFit.scaleDown, child: image),
+              ),
+            ),
           ],
         ),
       ),

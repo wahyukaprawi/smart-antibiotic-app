@@ -1,21 +1,36 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:smart_antibiotic/utils/app_colors.dart';
 import 'package:smart_antibiotic/utils/app_text.dart';
 
 class CustomListCard extends StatelessWidget {
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final Widget image;
   final Color color;
   final int subtitleMaxLines;
 
+  final TextStyle? titleStyle;
+
+  final TextStyle? subtitleStyle;
+
+  final Widget? content;
+
+  final CrossAxisAlignment crossAxisAlignment;
+
+  final Color? backgroundColor;
+
   const CustomListCard({
     super.key,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.image,
     required this.color,
     this.subtitleMaxLines = 2,
+    this.titleStyle,
+    this.subtitleStyle,
+    this.content,
+    this.crossAxisAlignment = CrossAxisAlignment.center,
+    this.backgroundColor,
   });
 
   @override
@@ -23,10 +38,11 @@ class CustomListCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceSecondary,
+        color: backgroundColor ?? AppColors.surfaceSecondary,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
+        crossAxisAlignment: crossAxisAlignment,
         children: [
           Container(
             width: 46,
@@ -44,20 +60,24 @@ class CustomListCard extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  style:
+                      titleStyle ??
+                      AppTextStyles.bodyMedium.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                 ),
-                Text(
-                  subtitle,
-                  style: AppTextStyles.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
+                if (subtitle != null && subtitle!.isNotEmpty)
+                  Text(
+                    subtitle!,
+                    style:
+                        subtitleStyle ??
+                        AppTextStyles.bodyMedium.copyWith(
+                          color: AppColors.textSecondary,
+                        ),
+                    maxLines: subtitleMaxLines,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  maxLines: subtitleMaxLines,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                if (content != null) ...[const SizedBox(height: 4), content!],
               ],
             ),
           ),
@@ -66,4 +86,3 @@ class CustomListCard extends StatelessWidget {
     );
   }
 }
-

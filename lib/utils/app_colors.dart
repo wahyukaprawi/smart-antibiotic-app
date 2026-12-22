@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppColors {
   // Primary & Brand
   static const Color primary = Color(0xFF508CAD);
   static const Color secondary = Color(0xFF9ECDE7);
   static const Color accent = Color(0xFF7BAAC3);
+  static const Color primaryDark = Color(0xFF2F6E8F);
 
   // Surface & Background Colors
   static const Color surfacePrimary = Color(0xFFFFFFFF);

@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_text.dart';
 
@@ -25,7 +25,8 @@ class CustomMedicineSetIntervalSheet extends StatefulWidget {
       _CustomMedicineSetIntervalSheetState();
 }
 
-class _CustomMedicineSetIntervalSheetState extends State<CustomMedicineSetIntervalSheet> {
+class _CustomMedicineSetIntervalSheetState
+    extends State<CustomMedicineSetIntervalSheet> {
   late int selectedValue;
   late List<int> valuesList;
   late final FixedExtentScrollController _scrollController;

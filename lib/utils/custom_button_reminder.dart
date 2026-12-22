@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:smart_antibiotic/utils/app_text.dart';
 
 class CustomButtonReminder extends StatelessWidget {
@@ -31,7 +31,10 @@ class CustomButtonReminder extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           label,
-          style: AppTextStyles.titleSmall.copyWith(color: colorText, fontWeight: FontWeight.bold),
+          style: AppTextStyles.titleSmall.copyWith(
+            color: colorText,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );

@@ -65,7 +65,7 @@ class AntibioticProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _categories = await service.getCategories();
+      _categories = _sortByName(await service.getCategories(), (c) => c.name);
     } catch (e) {
       _categoryError = e.toString();
     } finally {
@@ -81,7 +81,10 @@ class AntibioticProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _antibiotics = await service.getAntibioticsByCategory(categoryId);
+      _antibiotics = _sortByName(
+        await service.getAntibioticsByCategory(categoryId),
+        (a) => a.name,
+      );
     } catch (e) {
       _antibioticError = e.toString();
     } finally {
@@ -106,7 +109,10 @@ class AntibioticProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _searchResults = await service.searchCategories(query);
+      _searchResults = _sortByName(
+        await service.searchCategories(query),
+        (c) => c.name,
+      );
     } catch (e) {
       _searchError = e.toString();
       _searchResults = [];
@@ -137,6 +143,12 @@ class AntibioticProvider extends ChangeNotifier {
       _isLoadingDetail = false;
       notifyListeners();
     }
+  }
+
+  List<T> _sortByName<T>(List<T> list, String Function(T item) nameOf) {
+    return [...list]..sort(
+      (a, b) => nameOf(a).toLowerCase().compareTo(nameOf(b).toLowerCase()),
+    );
   }
 
   void clearSearch() {

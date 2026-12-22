@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:smart_antibiotic/services/education_tts_service.dart';
+import 'package:smart_antibiotic/utils/education_audio_page.dart';
 import 'package:smart_antibiotic/utils/app_assets.dart';
 
 import '../../utils/app_colors.dart';
@@ -14,18 +16,71 @@ class EducationResistanceScreen extends StatefulWidget {
       _EducationResistanceScreenState();
 }
 
-class _EducationResistanceScreenState extends State<EducationResistanceScreen> {
+const String _definitionBody =
+    'artinya kuman menjadi “kebal”, sehingga obat antibiotik tidak lagi mempan. Akibatnya, infeksi yang tadinya mudah diobati bisa menjadi sulit atau tidak bisa diobati. Pada 2023, sekitar 1 dari 6 infeksi bakteri sudah kebal terhadap antibiotik. (World Health Organization [WHO], 2026)';
+const String _effect =
+    'Sakit jadi lebih lama dan lebih berat, pilihan obat makin sedikit, dan biaya berobat makin mahal.';
+const List<String> _actions = [
+  'Minum antibiotik hanya jika diresepkan dokter.',
+  'Ikuti dosis dan lama minum sesuai anjuran.',
+  'Cuci tangan, jaga kebersihan, dan ikuti vaksinasi.',
+];
+
+const List<String> _causes = [
+  'Minum antibiotik padahal sakitnya karena virus, seperti flu atau batuk pilek biasa.',
+  'Membeli dan minum antibiotik sendiri tanpa resep.',
+  'Minum tidak sesuai aturan: dosis salah, atau berhenti atau memperpanjang sendiri.',
+  'Penggunaan antibiotik berlebihan pada hewan ternak.',
+  'Kebersihan dan sanitasi yang buruk, sehingga infeksi mudah menyebar.',
+];
+
+class _EducationResistanceScreenState extends State<EducationResistanceScreen>
+    with EducationAudioPage {
   bool _isLoading = true;
+
+  @override
+  String get audioPageTitle => 'Resistensi Antibiotik';
+
+  @override
+  List<EducationAudioSection> buildAudioSections() {
+    String speak(String text) => EducationAudioPage.withoutCitation(text);
+    return [
+      EducationAudioSection(
+        title: 'Pengertian',
+        lines: [speak('Resistensi antibiotik $_definitionBody')],
+      ),
+      EducationAudioSection(
+        title: 'Kenapa bisa terjadi?',
+        lines: ['Kenapa bisa terjadi?', ..._causes],
+      ),
+      EducationAudioSection(
+        title: 'Apa akibatnya?',
+        lines: ['Apa akibatnya?', _effect],
+      ),
+      EducationAudioSection(
+        title: 'Apa yang bisa kita lakukan?',
+        lines: ['Apa yang bisa kita lakukan?', ..._actions],
+      ),
+    ];
+  }
+
+  @override
+  void dispose() {
+    disposeAudio();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
+    initAudio();
     _fetchData();
   }
 
   Future<void> _fetchData() async {
     await Future.delayed(const Duration(milliseconds: 900));
     if (mounted) {
+      prepareAudio();
       setState(() {
         _isLoading = false;
       });
@@ -45,11 +100,14 @@ class _EducationResistanceScreenState extends State<EducationResistanceScreen> {
           children: [
             _buildHeader(context, isLoading: _isLoading),
             Expanded(
-              child: SingleChildScrollView(
-                child: _isLoading
-                    ? _buildShimmerContent()
-                    : _buildContent(context),
-              ),
+              child: _isLoading
+                  ? SingleChildScrollView(child: _buildShimmerContent())
+                  : buildAudioBody(
+                      builder: (bottomPadding) => SingleChildScrollView(
+                        padding: EdgeInsets.only(bottom: bottomPadding),
+                        child: _buildContent(context, this),
+                      ),
+                    ),
             ),
           ],
         ),
@@ -248,66 +306,101 @@ Widget _buildHeader(BuildContext context, {required bool isLoading}) {
   );
 }
 
-Widget _buildContent(BuildContext context) {
-  final List<String> causes = [
-    'Penggunaan antibiotik yang tidak perlu',
-    'Tidak menghabiskan antibiotik',
-    'Penggunaan dosis yang tidak tepat',
-    'Penggunaan antibiotik pada hewan secara berlebihan.',
-  ];
-
+Widget _buildContent(BuildContext context, EducationAudioPage audio) {
   return Padding(
     padding: const EdgeInsets.symmetric(horizontal: 20),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 26),
+        const SizedBox(height: 20),
+        audio.buildListenCard(),
+        const SizedBox(height: 22),
         Center(child: Image.asset(imgResistance, height: 130)),
         const SizedBox(height: 26),
-        Text.rich(
-          TextSpan(
-            children: [
-              TextSpan(
-                text: 'Resistensi antibiotik ',
-                style: AppTextStyles.bodyLarge,
-              ),
-              TextSpan(
-                text:
-                    'terjadi ketika bakteri menjadi kebal terhadap antibiotik. Akibatnya, antibiotik tidak lagi efektif dan infeksi menjadi lebih sulit diobati.',
-                style: AppTextStyles.bodyMedium.copyWith(
-                  fontSize: 18,
-                  height: 1.6,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 26),
-        Container(
-          width: double.infinity,
-          decoration: BoxDecoration(
-            color: const Color(0xFFFEE4E2),
-            border: Border.all(color: AppColors.error, width: 1.5),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        audio.audioSection(
+          0,
+          borderRadius: 6,
+          child: Text.rich(
+            TextSpan(
               children: [
-                Text(
-                  'Penyebab Resistensi:',
+                TextSpan(
+                  text: 'Resistensi antibiotik ',
+                  style: AppTextStyles.bodyLarge,
+                ),
+                TextSpan(
+                  text: _definitionBody,
                   style: AppTextStyles.bodyMedium.copyWith(
                     fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                    height: 1.6,
                   ),
                 ),
-                const SizedBox(height: 4),
-                ...causes.map((text) => _buildBulletItem(text)),
               ],
             ),
           ),
         ),
+        const SizedBox(height: 26),
+        audio.audioSection(
+          1,
+          child: Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFEE4E2),
+              border: Border.all(color: AppColors.error, width: 1.5),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Kenapa bisa terjadi?',
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  ..._causes.map((text) => _buildBulletItem(text)),
+                  SizedBox(height: 10),
+                  Text(
+                    '(Patel et al., 2023; Werth, 2026; WHO, 2026)',
+                    style: AppTextStyles.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        audio.audioSection(
+          2,
+          child: _buildInfoBox(
+            title: 'Apa akibatnya?',
+            backgroundColor: const Color(0xFFFEF0C7),
+            borderColor: const Color(0xFFB54708),
+            children: [
+              Text(
+                _effect,
+                style: AppTextStyles.bodyMedium.copyWith(height: 1.6),
+              ),
+            ],
+            source: '(WHO, 2026)',
+          ),
+        ),
+        const SizedBox(height: 16),
+        audio.audioSection(
+          3,
+          child: _buildInfoBox(
+            title: 'Apa yang bisa kita lakukan?',
+            backgroundColor: const Color(0xFFE3F4E3),
+            borderColor: AppColors.success,
+            leading: Image.asset(imgShieldResistance, height: 40),
+            children: _actions.map((text) => _buildBulletItem(text)).toList(),
+            source: '(Werth, 2026; WHO, 2026)',
+          ),
+        ),
+        SizedBox(height: 60),
       ],
     ),
   );
@@ -328,5 +421,49 @@ Widget _buildBulletItem(String text) {
         ),
       ),
     ],
+  );
+}
+
+Widget _buildInfoBox({
+  required String title,
+  required Color backgroundColor,
+  required Color borderColor,
+  required List<Widget> children,
+  required String source,
+  Widget? leading,
+}) {
+  return Container(
+    width: double.infinity,
+    decoration: BoxDecoration(
+      color: backgroundColor,
+      border: Border.all(color: borderColor, width: 1.5),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              if (leading != null) ...[leading, const SizedBox(width: 10)],
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          ...children,
+          const SizedBox(height: 10),
+          Text(source, style: AppTextStyles.bodyMedium),
+        ],
+      ),
+    ),
   );
 }
