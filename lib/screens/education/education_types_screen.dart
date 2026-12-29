@@ -376,7 +376,7 @@ const List<Map<String, String>> _types = [
   {
     'title': 'Merusak dinding sel bakteri',
     'group': 'Beta-laktam (penisilin, sefalosporin, karbapenem), glikopeptida',
-    'example': 'Amoksisilin, sefazolin, meropenem; vankomisin',
+    'example': 'Amoksisilin, sefazolin, meropenem, vankomisin',
     'image': imgTypeCellWall,
   },
   {
