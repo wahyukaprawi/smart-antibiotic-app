@@ -12,6 +12,7 @@ import '../../utils/custom_button_off.dart';
 import '../../utils/custom_loading.dart';
 import '../../utils/custom_option_quiz.dart';
 import '../../utils/custom_progress_bar.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class QuizQuestion {
   final String question;
@@ -47,17 +48,15 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
   void initState() {
     super.initState();
 
-    _fetchData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fetchData();
+    });
   }
 
   Future<void> _fetchData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
-
-    if (!mounted) return;
-
     final provider = context.read<QuizProvider>();
 
-    await provider.loadQuizDetail(widget.quizId);
+    await withMinLoading(() => provider.loadQuizDetail(widget.quizId));
 
     if (!mounted) return;
 
@@ -161,8 +160,6 @@ class _QuizDetailScreenState extends State<QuizDetailScreen> {
     setState(() {
       _isSubmitting = true;
     });
-
-    await Future.delayed(const Duration(seconds: 2));
 
     final success = await provider.submitQuiz(
       quizId: widget.quizId,

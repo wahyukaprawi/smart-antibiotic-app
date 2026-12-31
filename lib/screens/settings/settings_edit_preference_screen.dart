@@ -14,6 +14,7 @@ import '../../utils/custom_button.dart';
 import '../../utils/custom_button_off.dart';
 import '../../utils/custom_checkbox.dart';
 import '../../utils/custom_reminder_sound_sheet.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class SettingsEditPreferenceScreen extends StatefulWidget {
   const SettingsEditPreferenceScreen({super.key});
@@ -54,7 +55,7 @@ class _SettingsEditPreferenceScreenState
 
     final results = await Future.wait([
       provider.loadPreferences(),
-      Future.delayed(const Duration(milliseconds: 600)),
+      shimmerMinDelay(),
     ]);
 
     final success = results[0] as bool;

@@ -45,13 +45,19 @@ class _OnboardingWelcomeScreenState extends State<OnboardingWelcomeScreen> {
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 26),
-          child: Center(
-            child: AnimatedOpacity(
-              opacity: _opacity,
-              duration: const Duration(milliseconds: 800),
-              curve: Curves.easeInOut,
-              child: _buildContent(),
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Spacer(),
+              AnimatedOpacity(
+                opacity: _opacity,
+                duration: const Duration(milliseconds: 800),
+                curve: Curves.easeInOut,
+                child: _buildContent(),
+              ),
+              const Spacer(),
+              const SizedBox(height: 100),
+            ],
           ),
         ),
       ),

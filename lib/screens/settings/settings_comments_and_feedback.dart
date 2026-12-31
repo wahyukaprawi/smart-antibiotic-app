@@ -11,6 +11,7 @@ import '../../utils/app_text.dart';
 import '../../utils/custom_dialog_delete_feedback.dart';
 import '../../utils/custom_feedback_card.dart';
 import '../../utils/custom_input_feedback_form.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class SettingsCommentsAndFeedback extends StatefulWidget {
   const SettingsCommentsAndFeedback({super.key});
@@ -51,7 +52,7 @@ class _SettingsCommentsAndFeedbackState
     await Future.wait([
       feedbackProvider.fetchFeedbacks(),
       settingsProvider.loadProfile(),
-      Future.delayed(const Duration(milliseconds: 600)),
+      shimmerMinDelay(),
     ]);
 
     if (!mounted) return;

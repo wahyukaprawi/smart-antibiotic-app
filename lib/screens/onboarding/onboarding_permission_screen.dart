@@ -7,6 +7,7 @@ import 'package:smart_antibiotic/utils/app_colors.dart';
 
 import '../../utils/app_text.dart';
 import '../../utils/custom_button.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class OnboardingPermissionScreen extends StatefulWidget {
   const OnboardingPermissionScreen({super.key});
@@ -38,7 +39,7 @@ class _OnboardingPermissionScreenState
   Future<void> _fetchData() async {
     final results = await Future.wait([
       Permission.systemAlertWindow.status.isGranted,
-      Future.delayed(const Duration(milliseconds: 600)),
+      shimmerMinDelay(),
     ]);
 
     if (mounted) {

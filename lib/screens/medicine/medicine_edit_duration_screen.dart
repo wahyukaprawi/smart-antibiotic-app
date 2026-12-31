@@ -6,6 +6,7 @@ import 'package:smart_antibiotic/utils/custom_duration_sheet.dart';
 import '../../models/medicine_model.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_text.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class MedicineEditDurationScreen extends StatefulWidget {
   const MedicineEditDurationScreen({super.key});
@@ -30,7 +31,7 @@ class _MedicineEditDurationScreenState
   }
 
   Future<void> _fetchData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
+    await shimmerMinDelay();
     if (mounted) {
       setState(() {
         _isLoading = false;

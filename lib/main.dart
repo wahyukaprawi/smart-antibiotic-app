@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_antibiotic/core/network/api_client.dart';
 
 import 'package:smart_antibiotic/providers/antibiotic_provider.dart';
+import 'package:smart_antibiotic/providers/connectivity_provider.dart';
 import 'package:smart_antibiotic/providers/chatbot_provider.dart';
 import 'package:smart_antibiotic/providers/feedback_provider.dart';
 import 'package:smart_antibiotic/providers/home_provider.dart';
@@ -21,6 +22,7 @@ import 'package:smart_antibiotic/providers/settings_provider.dart';
 
 import 'package:smart_antibiotic/services/antibiotic_service.dart';
 import 'package:smart_antibiotic/services/chatbot_service.dart';
+import 'package:smart_antibiotic/services/connectivity_service.dart';
 import 'package:smart_antibiotic/services/feedback_service.dart';
 import 'package:smart_antibiotic/services/home_service.dart';
 import 'package:smart_antibiotic/services/local_storage_service.dart';
@@ -34,6 +36,7 @@ import 'package:smart_antibiotic/services/user_service.dart';
 
 import 'routes/routes.dart';
 import 'utils/app_theme.dart';
+import 'utils/custom_no_connection_overlay.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -112,9 +115,17 @@ void main() async {
     localStorage: localStorage,
   );
 
+  final connectivityService = ConnectivityService();
+
   runApp(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider(
+          create: (_) => ConnectivityProvider(
+            watchConnection: connectivityService.watchConnection,
+          )..start(),
+        ),
+
         ChangeNotifierProvider(
           create: (_) => OnboardingProvider(userService: userService),
         ),
@@ -128,7 +139,10 @@ void main() async {
         ),
 
         ChangeNotifierProvider(
-          create: (_) => AntibioticProvider(service: antibioticService),
+          create: (_) => AntibioticProvider(
+            service: antibioticService,
+            localStorage: localStorage,
+          ),
         ),
 
         ChangeNotifierProvider(
@@ -221,6 +235,8 @@ class _MyAppState extends State<MyApp> {
       initialRoute: _initialRoute,
       onGenerateRoute: generateRoute,
       theme: AppTheme.lightTheme,
+      builder: (context, child) =>
+          CustomNoConnectionOverlay(child: child ?? const SizedBox.shrink()),
     );
   }
 }

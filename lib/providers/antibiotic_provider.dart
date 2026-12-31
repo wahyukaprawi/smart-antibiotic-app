@@ -4,11 +4,21 @@ import '../models/antibiotic_category_model.dart';
 import '../models/antibiotic_detail_model.dart';
 import '../models/antibiotic_model.dart';
 import '../services/antibiotic_service.dart';
+import '../services/local_storage_service.dart';
 
 class AntibioticProvider extends ChangeNotifier {
-  final AntibioticService service;
+  static const int defaultPlaceholderCount = 4;
 
-  AntibioticProvider({required this.service});
+  final AntibioticService service;
+  final LocalStorageService? localStorage;
+
+  AntibioticProvider({required this.service, this.localStorage});
+
+  int get categoryPlaceholderCount {
+    if (_categories.isNotEmpty) return _categories.length;
+    final saved = localStorage?.getCategoryCount();
+    return saved != null && saved > 0 ? saved : defaultPlaceholderCount;
+  }
 
   List<AntibioticCategoryModel> _categories = [];
 
@@ -66,6 +76,9 @@ class AntibioticProvider extends ChangeNotifier {
 
     try {
       _categories = _sortByName(await service.getCategories(), (c) => c.name);
+      if (_categories.isNotEmpty) {
+        await localStorage?.saveCategoryCount(_categories.length);
+      }
     } catch (e) {
       _categoryError = e.toString();
     } finally {

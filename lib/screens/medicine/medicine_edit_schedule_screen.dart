@@ -7,6 +7,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_text.dart';
 import '../../utils/custom_change_hour_sheet.dart';
 import '../../utils/custom_edit_medicine_parent_sheet.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class MedicineEditScheduleScreen extends StatefulWidget {
   const MedicineEditScheduleScreen({super.key});
@@ -64,7 +65,7 @@ class _MedicineEditScheduleScreenState
       _isLoading = true;
     });
 
-    await Future.delayed(const Duration(milliseconds: 600));
+    await shimmerMinDelay();
 
     if (!mounted) {
       return;
@@ -84,7 +85,7 @@ class _MedicineEditScheduleScreenState
   }
 
   Future<void> _fetchData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
+    await shimmerMinDelay();
     if (mounted) {
       setState(() {
         _isLoading = false;

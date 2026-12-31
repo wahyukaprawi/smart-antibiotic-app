@@ -5,6 +5,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../utils/app_colors.dart';
 import '../../utils/app_text.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -28,7 +29,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       Permission.notification.status.isGranted,
       Permission.systemAlertWindow.status.isGranted,
       Permission.ignoreBatteryOptimizations.status.isGranted,
-      Future.delayed(const Duration(milliseconds: 600)),
+      shimmerMinDelay(),
     ]);
 
     final notification = results[0] as bool;
@@ -100,7 +101,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           const SizedBox(height: 16),
                           Text(
-                            'Smart Antibiotik v1.0.7',
+                            'Smart Antibiotik v1.0.8',
                             style: AppTextStyles.bodySmall.copyWith(
                               fontSize: 13,
                               color: AppColors.textMuted,

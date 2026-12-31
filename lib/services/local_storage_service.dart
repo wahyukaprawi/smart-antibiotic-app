@@ -5,10 +5,19 @@ class LocalStorageService {
   static const String _userTimezoneKey = 'user_timezone';
   static const String _reminderTypeKey = 'reminder_type';
   static const String _reminderSoundKey = 'reminder_sound';
+  static const String _categoryCountKey = 'antibiotic_category_count';
 
   final SharedPreferences preferences;
 
   LocalStorageService(this.preferences);
+
+  Future<void> saveCategoryCount(int count) async {
+    await preferences.setInt(_categoryCountKey, count);
+  }
+
+  int? getCategoryCount() {
+    return preferences.getInt(_categoryCountKey);
+  }
 
   Future<void> saveUserUuid(String uuid) async {
     await preferences.setString(_userUuidKey, uuid);

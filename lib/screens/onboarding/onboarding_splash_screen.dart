@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 
+import '../../providers/connectivity_provider.dart';
 import '../../providers/onboarding_provider.dart';
+import '../../utils/custom_server_error_sheet.dart';
 import '../../utils/app_assets.dart';
 import '../../utils/app_text.dart';
 
@@ -27,22 +29,39 @@ class _OnboardingSplashScreenState extends State<OnboardingSplashScreen> {
 
     await Future.delayed(const Duration(milliseconds: 1500));
 
+    await _checkRegistration();
+  }
+
+  Future<void> _checkRegistration() async {
     if (!mounted) return;
 
     final provider = context.read<OnboardingProvider>();
+    final connectivity = context.read<ConnectivityProvider>();
 
-    final isRegistered = await provider.checkRegistration();
+    final status = await provider.checkRegistration();
 
     if (!mounted) return;
 
-    if (isRegistered) {
-      Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
-    } else {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        '/onboarding-welcome',
-        (route) => false,
-      );
+    switch (status) {
+      case RegistrationStatus.registered:
+        Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
+      case RegistrationStatus.notRegistered:
+        Navigator.pushNamedAndRemoveUntil(
+          context,
+          '/onboarding-welcome',
+          (route) => false,
+        );
+      case RegistrationStatus.serverUnavailable:
+        if (connectivity.isOffline) {
+          await connectivity.waitUntilOnline();
+        } else {
+          await CustomServerErrorSheet.show(
+            context,
+            buttonLabel: 'Coba lagi',
+            isDismissible: false,
+          );
+        }
+        await _checkRegistration();
     }
   }
 

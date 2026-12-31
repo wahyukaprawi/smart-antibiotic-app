@@ -194,6 +194,7 @@ Route<dynamic> generateRoute(RouteSettings settings) {
         builder: (_) => EducationAntibiotikScreen(
           categoryId: args['categoryId'] as int,
           categoryName: args['categoryName'] as String,
+          antibioticsCount: args['antibioticsCount'] as int?,
         ),
       );
     case Routes.educationDetail:

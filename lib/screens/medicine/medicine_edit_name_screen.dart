@@ -10,6 +10,7 @@ import '../../utils/app_text.dart';
 import '../../utils/custom_button.dart';
 import '../../utils/custom_button_off.dart';
 import '../../utils/custom_input_add_medicine_form.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class MedicineEditNameScreen extends StatefulWidget {
   const MedicineEditNameScreen({super.key});
@@ -74,7 +75,7 @@ class _MedicineEditNameScreenState extends State<MedicineEditNameScreen> {
   }
 
   Future<void> _fetchData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
+    await shimmerMinDelay();
 
     if (!mounted) {
       return;

@@ -6,6 +6,8 @@ import '../core/error/api_exception.dart';
 import '../models/onboarding_model.dart';
 import '../services/user_service.dart';
 
+enum RegistrationStatus { registered, notRegistered, serverUnavailable }
+
 class OnboardingProvider extends ChangeNotifier {
   final UserService userService;
 
@@ -13,9 +15,12 @@ class OnboardingProvider extends ChangeNotifier {
 
   bool _isLoading = false;
   String? _errorMessage;
+  bool _isServerUnavailable = false;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+
+  bool get isServerUnavailable => _isServerUnavailable;
   String? get userTimezone => userService.getUserTimezone();
 
   Future<String> _getDeviceTimezone() async {
@@ -39,6 +44,7 @@ class OnboardingProvider extends ChangeNotifier {
 
     _isLoading = true;
     _errorMessage = null;
+    _isServerUnavailable = false;
 
     notifyListeners();
 
@@ -67,6 +73,7 @@ class OnboardingProvider extends ChangeNotifier {
       return true;
     } on ApiException catch (e) {
       _errorMessage = e.message;
+      _isServerUnavailable = e.isServerUnavailable;
       return false;
     } catch (e) {
       _errorMessage = 'Gagal menyimpan data onboarding.';
@@ -77,11 +84,11 @@ class OnboardingProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> checkRegistration() async {
+  Future<RegistrationStatus> checkRegistration() async {
     final uuid = userService.getUserUuid();
 
     if (uuid == null || uuid.trim().isEmpty) {
-      return false;
+      return RegistrationStatus.notRegistered;
     }
 
     try {
@@ -91,13 +98,17 @@ class OnboardingProvider extends ChangeNotifier {
         await userService.clearUserUuid();
       }
 
-      return isRegistered;
+      return isRegistered
+          ? RegistrationStatus.registered
+          : RegistrationStatus.notRegistered;
     } on ApiException catch (e) {
       _errorMessage = e.message;
-      return false;
+      return e.isServerUnavailable
+          ? RegistrationStatus.serverUnavailable
+          : RegistrationStatus.notRegistered;
     } catch (e) {
       _errorMessage = 'Tidak dapat memeriksa status registrasi.';
-      return false;
+      return RegistrationStatus.serverUnavailable;
     }
   }
 

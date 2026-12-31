@@ -23,6 +23,7 @@ import 'package:smart_antibiotic/utils/custom_progress_bar.dart';
 
 import '../../providers/medicine_provider.dart';
 import '../../utils/custom_change_hour_sheet.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 enum StepType {
   name,
@@ -86,7 +87,7 @@ class _MedicineParentScreenState extends State<MedicineParentScreen> {
   }
 
   Future<void> _fetchInitialData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
+    await shimmerMinDelay();
     if (mounted) {
       setState(() {
         _isInitialLoading = false;
@@ -343,8 +344,6 @@ class _MedicineParentScreenState extends State<MedicineParentScreen> {
     setState(() {
       _isLoading = true;
     });
-
-    await Future.delayed(const Duration(seconds: 2));
 
     try {
       if (!mounted) {

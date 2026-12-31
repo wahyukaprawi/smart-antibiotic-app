@@ -29,8 +29,6 @@ class ChatbotProvider extends ChangeNotifier {
   }
 
   Future<void> fetchSession() async {
-    await Future.delayed(const Duration(milliseconds: 600));
-
     _isLoading = true;
     _errorMessage = null;
 

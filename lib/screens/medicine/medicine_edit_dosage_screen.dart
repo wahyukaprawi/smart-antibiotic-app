@@ -5,6 +5,7 @@ import 'package:shimmer/shimmer.dart';
 import '../../models/medicine_model.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_text.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class MedicineEditDosageScreen extends StatefulWidget {
   const MedicineEditDosageScreen({super.key});
@@ -78,7 +79,7 @@ class _MedicineEditDosageScreenState extends State<MedicineEditDosageScreen> {
   }
 
   Future<void> _fetchData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
+    await shimmerMinDelay();
 
     if (mounted) {
       setState(() {

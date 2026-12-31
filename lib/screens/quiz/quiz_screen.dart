@@ -8,6 +8,7 @@ import '../../utils/app_assets.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_text.dart';
 import '../../utils/custom_quiz_card.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class QuizScreen extends StatefulWidget {
   const QuizScreen({super.key});
@@ -22,15 +23,15 @@ class _QuizScreenState extends State<QuizScreen> {
   @override
   void initState() {
     super.initState();
-    _fetchData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fetchData();
+    });
   }
 
   Future<void> _fetchData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
+    final provider = context.read<QuizProvider>();
 
-    if (!mounted) return;
-
-    await context.read<QuizProvider>().loadQuizzes();
+    await withMinLoading(provider.loadQuizzes);
 
     if (!mounted) return;
 

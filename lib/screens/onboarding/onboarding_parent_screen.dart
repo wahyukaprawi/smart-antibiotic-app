@@ -8,10 +8,13 @@ import 'package:smart_antibiotic/utils/custom_button_off.dart';
 import 'package:smart_antibiotic/utils/custom_loading.dart';
 import 'package:smart_antibiotic/utils/custom_progress_bar.dart';
 
+import '../../providers/connectivity_provider.dart';
 import '../../providers/onboarding_provider.dart';
+import '../../utils/custom_server_error_sheet.dart';
 import 'onboarding_input_name_screen.dart';
 import 'onboarding_reminder_sound_screen.dart';
 import 'onboarding_reminder_type_screen.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class OnboardingParentScreen extends StatefulWidget {
   const OnboardingParentScreen({super.key});
@@ -41,7 +44,7 @@ class _OnboardingParentScreenState extends State<OnboardingParentScreen> {
   }
 
   Future<void> _fetchInitialData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
+    await shimmerMinDelay();
     if (mounted) {
       setState(() {
         _isInitialLoading = false;
@@ -100,21 +103,18 @@ class _OnboardingParentScreenState extends State<OnboardingParentScreen> {
     final provider = context.read<OnboardingProvider>();
 
     try {
-      final results = await Future.wait([
-        provider.submitOnboarding(
-          name: _nameInputted,
-          reminderType: _selectedType,
-          reminderSound: _selectedSound,
-        ),
-        Future.delayed(const Duration(seconds: 2)),
-      ]);
-
-      final success = results[0] as bool;
+      final success = await provider.submitOnboarding(
+        name: _nameInputted,
+        reminderType: _selectedType,
+        reminderSound: _selectedSound,
+      );
 
       if (!mounted) return;
 
       if (success) {
         Navigator.pushNamed(context, '/onboarding-permission');
+      } else {
+        _showSubmitError(provider);
       }
     } finally {
       if (mounted) {
@@ -123,6 +123,23 @@ class _OnboardingParentScreenState extends State<OnboardingParentScreen> {
         });
       }
     }
+  }
+
+  void _showSubmitError(OnboardingProvider provider) {
+    if (context.read<ConnectivityProvider>().isOffline) return;
+
+    if (provider.isServerUnavailable) {
+      CustomServerErrorSheet.show(context, buttonLabel: 'Kembali');
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          provider.errorMessage ?? 'Gagal menyimpan data onboarding.',
+        ),
+      ),
+    );
   }
 
   @override

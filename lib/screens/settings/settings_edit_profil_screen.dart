@@ -12,6 +12,7 @@ import '../../utils/custom_button.dart';
 import '../../utils/custom_button_off.dart';
 import '../../utils/custom_edit_name_form.dart';
 import '../../utils/custom_input_age_form.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class SettingsEditProfilScreen extends StatefulWidget {
   const SettingsEditProfilScreen({super.key});
@@ -65,7 +66,7 @@ class _SettingsEditProfilScreenState extends State<SettingsEditProfilScreen> {
 
     final results = await Future.wait([
       provider.loadProfile(),
-      Future.delayed(const Duration(milliseconds: 600)),
+      shimmerMinDelay(),
     ]);
 
     final success = results[0] as bool;

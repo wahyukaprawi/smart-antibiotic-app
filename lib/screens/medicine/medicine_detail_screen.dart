@@ -9,6 +9,7 @@ import '../../utils/app_assets.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_text.dart';
 import '../../utils/custom_dialog_delete_medicine.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class MedicineDetailScreen extends StatefulWidget {
   const MedicineDetailScreen({super.key});
@@ -57,7 +58,7 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
   }
 
   Future<void> _fetchData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
+    await shimmerMinDelay();
 
     if (!mounted) {
       return;
@@ -308,9 +309,9 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
     final medicineProvider = context.read<MedicineProvider>();
 
     try {
-      final updatedMedicine = await medicineProvider.updateMedicine(
-        editedMedicine.id!,
-        editedMedicine,
+      final updatedMedicine = await withMinLoading(
+        () =>
+            medicineProvider.updateMedicine(editedMedicine.id!, editedMedicine),
       );
 
       if (!mounted) {
@@ -329,15 +330,6 @@ class _MedicineDetailScreenState extends State<MedicineDetailScreen> {
 
       setState(() {
         _medicine = updatedMedicine;
-      });
-
-      await Future.delayed(const Duration(milliseconds: 600));
-
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
         _isLoading = false;
       });
     } catch (e) {

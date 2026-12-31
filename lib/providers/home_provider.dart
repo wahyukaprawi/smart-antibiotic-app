@@ -6,6 +6,7 @@ import '../../models/medicine_model.dart';
 import '../../services/home_service.dart';
 import '../../services/medicine_history_service.dart';
 import '../services/notification_service.dart';
+import '../utils/app_loading.dart';
 
 class HomeProvider extends ChangeNotifier {
   final HomeService homeService;
@@ -62,6 +63,8 @@ class HomeProvider extends ChangeNotifier {
       notifyListeners();
     }
 
+    final minimum = showLoading ? shimmerMinDelay() : null;
+
     try {
       final dateString = _formatDate(date);
 
@@ -96,10 +99,6 @@ class HomeProvider extends ChangeNotifier {
             .resyncMedicines(distinct)
             .catchError((_) {});
       }
-
-      if (showLoading) {
-        await Future.delayed(const Duration(milliseconds: 600));
-      }
     } catch (e) {
       if (e is ApiException) {
         errorMessage = e.message;
@@ -108,6 +107,7 @@ class HomeProvider extends ChangeNotifier {
       }
       medicines = [];
     } finally {
+      await minimum;
       if (showLoading) {
         isLoading = false;
         notifyListeners();
@@ -337,9 +337,7 @@ class HomeProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await action();
-
-      await Future.delayed(const Duration(milliseconds: 600));
+      await withMinLoading(action);
     } catch (e) {
       if (e is ApiException) {
         errorMessage = e.message;
@@ -361,11 +359,7 @@ class HomeProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final result = await action();
-
-      await Future.delayed(const Duration(milliseconds: 600));
-
-      return result;
+      return await withMinLoading(action);
     } catch (e) {
       if (e is ApiException) {
         errorMessage = e.message;
@@ -387,9 +381,7 @@ class HomeProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      await load(date, showLoading: false);
-
-      await Future.delayed(const Duration(milliseconds: 600));
+      await withMinLoading(() => load(date, showLoading: false));
     } catch (e) {
       if (e is ApiException) {
         errorMessage = e.message;

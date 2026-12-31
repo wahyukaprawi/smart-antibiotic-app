@@ -6,6 +6,7 @@ import 'package:smart_antibiotic/utils/app_assets.dart';
 
 import '../../utils/app_colors.dart';
 import '../../utils/app_text.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class SettingsAlarmOptimizationScreen extends StatefulWidget {
   const SettingsAlarmOptimizationScreen({super.key});
@@ -53,14 +54,14 @@ class _SettingsAlarmOptimizationScreenState
   }
 
   Future<void> _checkPermissions({bool isInitialLoad = false}) async {
-    if (isInitialLoad) {
-      await Future.delayed(const Duration(milliseconds: 600));
-    }
+    final minimum = isInitialLoad ? shimmerMinDelay() : null;
 
     final notification = await Permission.notification.status.isGranted;
     final overlay = await Permission.systemAlertWindow.status.isGranted;
     final battery =
         await Permission.ignoreBatteryOptimizations.status.isGranted;
+
+    await minimum;
 
     if (mounted) {
       setState(() {

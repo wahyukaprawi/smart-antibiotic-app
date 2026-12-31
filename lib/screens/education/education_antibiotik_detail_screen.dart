@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
 
 import 'package:smart_antibiotic/models/antibiotic_detail_model.dart';
 import 'package:smart_antibiotic/providers/antibiotic_provider.dart';
@@ -11,6 +10,9 @@ import 'package:smart_antibiotic/utils/app_text.dart';
 import 'package:smart_antibiotic/utils/custom_audio_player_bar.dart';
 import 'package:smart_antibiotic/utils/custom_video_card.dart';
 import 'package:smart_antibiotic/utils/custom_youtube_player_screen.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+import 'package:smart_antibiotic/utils/custom_skeleton.dart';
 
 class EducationAntibiotikDetailScreen extends StatefulWidget {
   final int categoryId;
@@ -66,22 +68,24 @@ class _EducationAntibiotikDetailScreenState
       _sectionKeys[item] = GlobalKey();
     }
 
-    _fetchData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fetchData();
+    });
   }
 
   Future<void> _fetchData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
-    if (mounted) {
-      await context.read<AntibioticProvider>().loadDetail(
+    final provider = context.read<AntibioticProvider>();
+    await withMinLoading(
+      () => provider.loadDetail(
         categoryId: widget.categoryId,
         antibioticId: widget.antibioticId,
-      );
-      if (mounted) {
-        _prepareAudio(context.read<AntibioticProvider>().detail);
-        setState(() {
-          _isLoading = false;
-        });
-      }
+      ),
+    );
+    if (mounted) {
+      _prepareAudio(provider.detail);
+      setState(() {
+        _isLoading = false;
+      });
     }
   }
 
@@ -212,7 +216,9 @@ class _EducationAntibiotikDetailScreenState
                   children: [
                     _buildHeader(
                       context,
-                      title: detail?.name ?? '',
+                      title: isLoading
+                          ? _placeholderDetail.name
+                          : detail?.name ?? '',
                       selectedCategory: selectedCategory,
                       onCategorySelected: _onCategorySelected,
                       isLoading: isLoading,
@@ -223,7 +229,10 @@ class _EducationAntibiotikDetailScreenState
 
                     Expanded(
                       child: isLoading
-                          ? _buildShimmerContent()
+                          ? CustomSkeleton(
+                              enabled: true,
+                              child: _buildContent(_placeholderDetail),
+                            )
                           : provider.detailError != null
                           ? Center(child: Text(provider.detailError!))
                           : detail == null
@@ -444,68 +453,6 @@ class _EducationAntibiotikDetailScreenState
       ],
     );
   }
-
-  Widget _buildShimmerContent() {
-    return Shimmer.fromColors(
-      baseColor: AppColors.surfaceSecondary,
-      highlightColor: AppColors.surfaceCool,
-      child: SingleChildScrollView(
-        child: Column(
-          children: List.generate(4, (index) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 20),
-                  child: Container(
-                    height: 36,
-                    width: double.infinity,
-                    color: AppColors.surfacePrimary,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: double.infinity,
-                        height: 16,
-                        decoration: BoxDecoration(
-                          color: AppColors.surfacePrimary,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        width: double.infinity,
-                        height: 16,
-                        decoration: BoxDecoration(
-                          color: AppColors.surfacePrimary,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        width: 220,
-                        height: 16,
-                        decoration: BoxDecoration(
-                          color: AppColors.surfacePrimary,
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-              ],
-            );
-          }),
-        ),
-      ),
-    );
-  }
 }
 
 Widget _buildHeader(
@@ -524,105 +471,59 @@ Widget _buildHeader(
     padding: const EdgeInsets.only(top: 12, bottom: 12),
     child: SafeArea(
       bottom: false,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              children: [
-                if (isLoading)
-                  Shimmer.fromColors(
-                    baseColor: AppColors.accent,
-                    highlightColor: AppColors.primary,
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: const BoxDecoration(
-                        color: AppColors.accent,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  )
-                else
-                  InkWell(
-                    focusColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    highlightColor: Colors.transparent,
-                    splashColor: Colors.transparent,
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: AppColors.accent,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 20,
-                        color: AppColors.surfacePrimary,
+      child: CustomSkeleton(
+        enabled: isLoading,
+        onPrimary: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                children: [
+                  Skeleton.leaf(
+                    child: InkWell(
+                      focusColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      splashColor: Colors.transparent,
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: AppColors.accent,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 20,
+                          color: AppColors.surfacePrimary,
+                        ),
                       ),
                     ),
                   ),
 
-                const SizedBox(width: 14),
+                  const SizedBox(width: 14),
 
-                if (isLoading)
-                  Shimmer.fromColors(
-                    baseColor: AppColors.accent,
-                    highlightColor: AppColors.primary,
-                    child: Container(
-                      width: 150,
-                      height: 22,
-                      decoration: BoxDecoration(
-                        color: AppColors.accent,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  )
-                else
                   Expanded(child: _buildHeaderTitle(context, title)),
 
-                if (showListenButton) ...[
-                  const SizedBox(width: 12),
-                  _buildListenAllButton(
-                    isPlayingAll: isPlayingAll,
-                    onTap: onListenAll,
-                  ),
+                  if (showListenButton) ...[
+                    const SizedBox(width: 12),
+                    _buildListenAllButton(
+                      isPlayingAll: isPlayingAll,
+                      onTap: onListenAll,
+                    ),
+                  ],
                 ],
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 16),
-
-          if (isLoading)
-            Shimmer.fromColors(
-              baseColor: AppColors.accent,
-              highlightColor: AppColors.primary,
-              child: SizedBox(
-                height: 38,
-                child: ListView.builder(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  scrollDirection: Axis.horizontal,
-                  itemCount: 5,
-                  itemBuilder: (context, index) {
-                    return Container(
-                      width: 80,
-                      margin: const EdgeInsets.only(right: 12),
-                      decoration: BoxDecoration(
-                        color: AppColors.accent,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                    );
-                  },
-                ),
               ),
-            )
-          else
+            ),
+
+            const SizedBox(height: 16),
+
             _buildTabBar(selectedCategory, onCategorySelected),
-        ],
+          ],
+        ),
       ),
     ),
   );
@@ -741,3 +642,24 @@ Widget _buildTabBar(
     ),
   );
 }
+
+final _placeholderDetail = AntibioticDetailModel(
+  id: -1,
+  name: 'Nama Antibiotik',
+  summary:
+      'Ringkasan singkat mengenai antibiotik ini beserta golongan dan '
+      'kegunaan utamanya dalam pengobatan infeksi bakteri.',
+  indication:
+      '• Infeksi saluran pernapasan atas dan bawah\n'
+      '• Infeksi saluran kemih\n'
+      '• Infeksi kulit dan jaringan lunak',
+  mechanism:
+      'Bekerja dengan menghambat pembentukan dinding sel bakteri sehingga '
+      'bakteri tidak dapat berkembang biak.',
+  dosage:
+      '• Dewasa: sesuai anjuran dokter\n'
+      '• Anak: disesuaikan dengan berat badan',
+  videoUrl: 'placeholder',
+  videoTitle: 'Judul video edukasi antibiotik',
+  videoDuration: '00:00',
+);

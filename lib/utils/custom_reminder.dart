@@ -14,6 +14,7 @@ import '../providers/medicine_history_provider.dart';
 import '../routes/routes.dart';
 import '../services/notification_service.dart';
 import '../services/reminder_audio_player.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class CustomReminder extends StatefulWidget {
   final int? medicineId;
@@ -79,7 +80,7 @@ class _CustomReminderState extends State<CustomReminder> {
   }
 
   Future<void> _fetchData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
+    await shimmerMinDelay();
 
     if (!mounted) {
       return;

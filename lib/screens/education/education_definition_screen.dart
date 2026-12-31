@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:shimmer/shimmer.dart';
 import 'package:smart_antibiotic/services/education_tts_service.dart';
 import 'package:smart_antibiotic/utils/app_assets.dart';
 import 'package:smart_antibiotic/utils/education_audio_page.dart';
 
 import '../../utils/app_colors.dart';
 import '../../utils/app_text.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+import 'package:smart_antibiotic/utils/custom_skeleton.dart';
 
 class EducationDefinitionScreen extends StatefulWidget {
   const EducationDefinitionScreen({super.key});
@@ -56,9 +58,9 @@ class _EducationDefinitionScreenState extends State<EducationDefinitionScreen>
   }
 
   Future<void> _fetchData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
+    prepareAudio();
+    await shimmerMinDelay();
     if (mounted) {
-      prepareAudio();
       setState(() {
         _isLoading = false;
       });
@@ -84,164 +86,13 @@ class _EducationDefinitionScreenState extends State<EducationDefinitionScreen>
           children: [
             _buildHeader(context, isLoading: _isLoading),
             Expanded(
-              child: _isLoading
-                  ? SingleChildScrollView(child: _buildShimmerContent())
-                  : buildAudioBody(
-                      builder: (bottomPadding) => SingleChildScrollView(
-                        padding: EdgeInsets.only(bottom: bottomPadding),
-                        child: _buildContent(this),
-                      ),
-                    ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildShimmerContent() {
-    return Shimmer.fromColors(
-      baseColor: AppColors.surfaceSecondary,
-      highlightColor: AppColors.surfaceCool,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Column(
-          children: [
-            const SizedBox(height: 26),
-            Container(
-              width: 120,
-              height: 120,
-              decoration: BoxDecoration(
-                color: AppColors.surfacePrimary,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(height: 22),
-            Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColors.surfacePrimary, width: 1),
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      height: 18,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfacePrimary,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      width: double.infinity,
-                      height: 18,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfacePrimary,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      width: 180,
-                      height: 18,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfacePrimary,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Container(
-                      width: double.infinity,
-                      height: 18,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfacePrimary,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      width: double.infinity,
-                      height: 18,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfacePrimary,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      width: 120,
-                      height: 18,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfacePrimary,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 22),
-            Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColors.surfacePrimary, width: 1.5),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 14,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 60,
-                      height: 60,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfacePrimary,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            width: 60,
-                            height: 16,
-                            decoration: BoxDecoration(
-                              color: AppColors.surfacePrimary,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Container(
-                            width: double.infinity,
-                            height: 14,
-                            decoration: BoxDecoration(
-                              color: AppColors.surfacePrimary,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Container(
-                            width: 140,
-                            height: 14,
-                            decoration: BoxDecoration(
-                              color: AppColors.surfacePrimary,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+              child: CustomSkeleton(
+                enabled: _isLoading,
+                child: buildAudioBody(
+                  builder: (bottomPadding) => SingleChildScrollView(
+                    padding: EdgeInsets.only(bottom: bottomPadding),
+                    child: _buildContent(this),
+                  ),
                 ),
               ),
             ),
@@ -261,65 +112,43 @@ Widget _buildHeader(BuildContext context, {required bool isLoading}) {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: SafeArea(
         bottom: false,
-        child: Row(
-          children: [
-            if (isLoading)
-              Shimmer.fromColors(
-                baseColor: AppColors.accent,
-                highlightColor: AppColors.primary,
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: AppColors.accent,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              )
-            else
-              InkWell(
-                focusColor: Colors.transparent,
-                hoverColor: Colors.transparent,
-                highlightColor: Colors.transparent,
-                splashColor: Colors.transparent,
-                onTap: () => Navigator.pop(context),
-                child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: AppColors.accent,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    size: 20,
-                    color: AppColors.surfacePrimary,
+        child: CustomSkeleton(
+          enabled: isLoading,
+          onPrimary: true,
+          child: Row(
+            children: [
+              Skeleton.leaf(
+                child: InkWell(
+                  focusColor: Colors.transparent,
+                  hoverColor: Colors.transparent,
+                  highlightColor: Colors.transparent,
+                  splashColor: Colors.transparent,
+                  onTap: () => Navigator.pop(context),
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: AppColors.accent,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      size: 20,
+                      color: AppColors.surfacePrimary,
+                    ),
                   ),
                 ),
               ),
-            const SizedBox(width: 14),
-            if (isLoading)
-              Shimmer.fromColors(
-                baseColor: AppColors.accent,
-                highlightColor: AppColors.primary,
-                child: Container(
-                  width: 210,
-                  height: 24,
-                  decoration: BoxDecoration(
-                    color: AppColors.accent,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              )
-            else
+              const SizedBox(width: 14),
               Text(
                 'Apa itu Antibiotik?',
                 style: AppTextStyles.titleLarge.copyWith(
                   color: AppColors.textWhite,
                 ),
               ),
-            const Spacer(),
-          ],
+              const Spacer(),
+            ],
+          ),
         ),
       ),
     ),

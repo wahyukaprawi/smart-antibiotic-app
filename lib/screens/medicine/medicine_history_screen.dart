@@ -10,6 +10,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/app_text.dart';
 import '../../utils/custom_dialog_history.dart';
 import '../../utils/custom_history_card.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class MedicineHistoryScreen extends StatefulWidget {
   const MedicineHistoryScreen({super.key});
@@ -75,7 +76,7 @@ class _MedicineHistoryScreenState extends State<MedicineHistoryScreen>
     await Future.wait([
       provider.fetchHistory(format: 'daily'),
       provider.fetchMedicineOptions(),
-      Future.delayed(const Duration(milliseconds: 600)),
+      shimmerMinDelay(),
     ]);
 
     if (!mounted) {
@@ -198,7 +199,7 @@ class _MedicineHistoryScreenState extends State<MedicineHistoryScreen>
 
       await Future.wait([
         provider.fetchHistory(medicineId: medicineId, format: apiFormat),
-        Future.delayed(const Duration(milliseconds: 300)),
+        shimmerMinDelay(),
       ]);
 
       if (!mounted) {

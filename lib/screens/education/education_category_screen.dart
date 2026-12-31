@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
 
 import 'package:smart_antibiotic/providers/antibiotic_provider.dart';
 import 'package:smart_antibiotic/utils/app_assets.dart';
@@ -11,6 +10,10 @@ import 'package:smart_antibiotic/utils/app_colors.dart';
 import 'package:smart_antibiotic/utils/app_text.dart';
 import 'package:smart_antibiotic/utils/custom_category_card.dart';
 import 'package:smart_antibiotic/utils/custom_search_bar.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
+import 'package:skeletonizer/skeletonizer.dart';
+import 'package:smart_antibiotic/utils/custom_skeleton.dart';
+import 'package:smart_antibiotic/models/antibiotic_category_model.dart';
 
 class EducationCategoryScreen extends StatefulWidget {
   const EducationCategoryScreen({super.key});
@@ -29,18 +32,18 @@ class _EducationCategoryScreenState extends State<EducationCategoryScreen> {
   @override
   void initState() {
     super.initState();
-    _fetchData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fetchData();
+    });
   }
 
   Future<void> _fetchData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
+    final provider = context.read<AntibioticProvider>();
+    await withMinLoading(provider.loadCategories);
     if (mounted) {
-      await context.read<AntibioticProvider>().loadCategories();
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+      setState(() {
+        _isLoading = false;
+      });
     }
   }
 
@@ -85,7 +88,7 @@ class _EducationCategoryScreenState extends State<EducationCategoryScreen> {
                 ),
                 Expanded(
                   child: isLoading
-                      ? _buildShimmerList()
+                      ? _buildSkeletonList(provider.categoryPlaceholderCount)
                       : hasSearch
                       ? _buildSearchResults(provider)
                       : _buildCategoryList(provider),
@@ -116,44 +119,16 @@ class _EducationCategoryScreenState extends State<EducationCategoryScreen> {
       );
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.only(bottom: 40),
-      itemCount: provider.categories.length,
-      itemBuilder: (context, index) {
-        final category = provider.categories[index];
-
-        return Padding(
-          padding: EdgeInsets.only(
-            top: index == 0 ? 20 : 0,
-            bottom: 10,
-            left: 20,
-            right: 20,
-          ),
-          child: CustomCategoryCard(
-            title: category.name,
-            subtitle: '${category.antibioticsCount} Obat',
-            image: category.image != null
-                ? Image.network(category.image!, fit: BoxFit.contain)
-                : Image.asset(imgManyPills),
-            onTap: () {
-              Navigator.pushNamed(
-                context,
-                '/education-antibiotik',
-                arguments: {
-                  'categoryId': category.id,
-                  'categoryName': category.name,
-                },
-              );
-            },
-          ),
-        );
-      },
-    );
+    return _buildList(provider.categories);
   }
 
   Widget _buildSearchResults(AntibioticProvider provider) {
     if (provider.isSearching) {
-      return _buildShimmerList();
+      return _buildSkeletonList(
+        provider.searchResults.isNotEmpty
+            ? provider.searchResults.length
+            : AntibioticProvider.defaultPlaceholderCount,
+      );
     }
 
     if (provider.searchError != null) {
@@ -173,11 +148,31 @@ class _EducationCategoryScreenState extends State<EducationCategoryScreen> {
       );
     }
 
+    return _buildList(provider.searchResults);
+  }
+
+  Widget _buildSkeletonList(int count) {
+    return CustomSkeleton(
+      enabled: true,
+      child: _buildList(
+        List.generate(
+          count,
+          (index) => AntibioticCategoryModel(
+            id: -1,
+            name: 'Nama Kategori',
+            antibioticsCount: 10,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildList(List<AntibioticCategoryModel> categories) {
     return ListView.builder(
       padding: const EdgeInsets.only(bottom: 40),
-      itemCount: provider.searchResults.length,
+      itemCount: categories.length,
       itemBuilder: (context, index) {
-        final category = provider.searchResults[index];
+        final category = categories[index];
 
         return Padding(
           padding: EdgeInsets.only(
@@ -205,6 +200,7 @@ class _EducationCategoryScreenState extends State<EducationCategoryScreen> {
                 arguments: {
                   'categoryId': category.id,
                   'categoryName': category.name,
+                  'antibioticsCount': category.antibioticsCount,
                 },
               );
             },
@@ -226,72 +222,6 @@ class _EducationCategoryScreenState extends State<EducationCategoryScreen> {
       ),
     );
   }
-
-  Widget _buildShimmerList() {
-    return Shimmer.fromColors(
-      baseColor: AppColors.surfaceSecondary,
-      highlightColor: AppColors.surfaceCool,
-      child: ListView.builder(
-        itemCount: 4,
-        padding: EdgeInsets.zero,
-        itemBuilder: (context, index) {
-          return Padding(
-            padding: EdgeInsets.only(
-              top: index == 0 ? 20 : 0,
-              bottom: 10,
-              left: 20,
-              right: 20,
-            ),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColors.surfacePrimary, width: 1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: AppColors.surfacePrimary,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 140,
-                          height: 16,
-                          decoration: BoxDecoration(
-                            color: AppColors.surfacePrimary,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Container(
-                          width: 80,
-                          height: 14,
-                          decoration: BoxDecoration(
-                            color: AppColors.surfacePrimary,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
 }
 
 Widget _buildHeader(
@@ -308,89 +238,53 @@ Widget _buildHeader(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: SafeArea(
         bottom: false,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Row(
-              children: [
-                if (isLoading)
-                  Shimmer.fromColors(
-                    baseColor: AppColors.accent,
-                    highlightColor: AppColors.primary,
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: const BoxDecoration(
-                        color: AppColors.accent,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  )
-                else
-                  InkWell(
-                    focusColor: Colors.transparent,
-                    hoverColor: Colors.transparent,
-                    highlightColor: Colors.transparent,
-                    splashColor: Colors.transparent,
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: AppColors.accent,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        size: 20,
-                        color: AppColors.surfacePrimary,
+        child: CustomSkeleton(
+          enabled: isLoading,
+          onPrimary: true,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Row(
+                children: [
+                  Skeleton.leaf(
+                    child: InkWell(
+                      focusColor: Colors.transparent,
+                      hoverColor: Colors.transparent,
+                      highlightColor: Colors.transparent,
+                      splashColor: Colors.transparent,
+                      onTap: () => Navigator.pop(context),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: AppColors.accent,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          size: 20,
+                          color: AppColors.surfacePrimary,
+                        ),
                       ),
                     ),
                   ),
-                const SizedBox(width: 14),
-                if (isLoading)
-                  Shimmer.fromColors(
-                    baseColor: AppColors.accent,
-                    highlightColor: AppColors.primary,
-                    child: Container(
-                      width: 220,
-                      height: 22,
-                      decoration: BoxDecoration(
-                        color: AppColors.accent,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  )
-                else
+                  const SizedBox(width: 14),
                   Text(
                     'Kategori Antibiotik',
                     style: AppTextStyles.titleLarge.copyWith(
                       color: AppColors.textWhite,
                     ),
                   ),
-                const Spacer(),
-              ],
-            ),
-            const SizedBox(height: 16),
-            if (isLoading)
-              Shimmer.fromColors(
-                baseColor: AppColors.accent,
-                highlightColor: AppColors.primary,
-                child: Container(
-                  width: double.infinity,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: AppColors.accent,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                ),
-              )
-            else
+                  const Spacer(),
+                ],
+              ),
+              const SizedBox(height: 16),
               CustomSearchBar(
                 controller: searchController,
                 onChanged: onChanged,
               ),
-          ],
+            ],
+          ),
         ),
       ),
     ),

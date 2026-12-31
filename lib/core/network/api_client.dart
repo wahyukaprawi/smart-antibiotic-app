@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -33,40 +34,16 @@ class ApiClient {
     String endpoint, {
     Map<String, String>? queryParameters,
     Map<String, String>? headers,
+    Duration? timeout,
   }) async {
     try {
       final uri = Uri.parse(
         '${ApiConstants.baseUrl}$endpoint',
       ).replace(queryParameters: queryParameters);
 
-      final response = await client.get(uri, headers: _buildHeaders(headers));
-
-      return _handleResponse(response);
-    } catch (e) {
-      if (e is ApiException) {
-        rethrow;
-      }
-
-      throw const ApiException(message: 'Tidak dapat terhubung ke server.');
-    }
-  }
-
-  Future<dynamic> post(
-    String endpoint, {
-    Map<String, dynamic>? body,
-    Map<String, String>? headers,
-  }) async {
-    try {
-      final uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
-
-      final requestHeaders = _buildHeaders(headers);
-
-      requestHeaders['Content-Type'] = 'application/json';
-
-      final response = await client.post(
-        uri,
-        headers: requestHeaders,
-        body: body != null ? jsonEncode(body) : null,
+      final response = await _withTimeout(
+        client.get(uri, headers: _buildHeaders(headers)),
+        timeout,
       );
 
       return _handleResponse(response);
@@ -75,7 +52,45 @@ class ApiClient {
         rethrow;
       }
 
-      throw const ApiException(message: 'Tidak dapat terhubung ke server.');
+      throw const ApiException(
+        message: 'Tidak dapat terhubung ke server.',
+        isServerUnavailable: true,
+      );
+    }
+  }
+
+  Future<dynamic> post(
+    String endpoint, {
+    Map<String, dynamic>? body,
+    Map<String, String>? headers,
+    Duration? timeout,
+  }) async {
+    try {
+      final uri = Uri.parse('${ApiConstants.baseUrl}$endpoint');
+
+      final requestHeaders = _buildHeaders(headers);
+
+      requestHeaders['Content-Type'] = 'application/json';
+
+      final response = await _withTimeout(
+        client.post(
+          uri,
+          headers: requestHeaders,
+          body: body != null ? jsonEncode(body) : null,
+        ),
+        timeout,
+      );
+
+      return _handleResponse(response);
+    } catch (e) {
+      if (e is ApiException) {
+        rethrow;
+      }
+
+      throw const ApiException(
+        message: 'Tidak dapat terhubung ke server.',
+        isServerUnavailable: true,
+      );
     }
   }
 
@@ -103,7 +118,10 @@ class ApiClient {
         rethrow;
       }
 
-      throw const ApiException(message: 'Tidak dapat terhubung ke server.');
+      throw const ApiException(
+        message: 'Tidak dapat terhubung ke server.',
+        isServerUnavailable: true,
+      );
     }
   }
 
@@ -128,9 +146,17 @@ class ApiClient {
         rethrow;
       }
 
-      throw const ApiException(message: 'Tidak dapat terhubung ke server.');
+      throw const ApiException(
+        message: 'Tidak dapat terhubung ke server.',
+        isServerUnavailable: true,
+      );
     }
   }
+
+  Future<http.Response> _withTimeout(
+    Future<http.Response> request,
+    Duration? timeout,
+  ) => timeout == null ? request : request.timeout(timeout);
 
   dynamic _handleResponse(http.Response response) {
     dynamic data;
@@ -165,7 +191,11 @@ class ApiClient {
       }
     }
 
-    throw ApiException(message: message, statusCode: response.statusCode);
+    throw ApiException(
+      message: message,
+      statusCode: response.statusCode,
+      isServerUnavailable: response.statusCode >= 500,
+    );
   }
 
   Future<Uint8List> getBytes(
@@ -197,7 +227,10 @@ class ApiClient {
         rethrow;
       }
 
-      throw const ApiException(message: 'Tidak dapat terhubung ke server.');
+      throw const ApiException(
+        message: 'Tidak dapat terhubung ke server.',
+        isServerUnavailable: true,
+      );
     }
   }
 }

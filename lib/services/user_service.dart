@@ -15,6 +15,7 @@ class UserService {
     final response = await apiClient.post(
       ApiConstants.onboarding,
       body: onboarding.toJson(),
+      timeout: ApiConstants.startupTimeout,
     );
 
     if (response is! Map) {
@@ -35,7 +36,10 @@ class UserService {
   }
 
   Future<bool> checkRegistration(String uuid) async {
-    final response = await apiClient.get('${ApiConstants.splash}/$uuid');
+    final response = await apiClient.get(
+      '${ApiConstants.splash}/$uuid',
+      timeout: ApiConstants.startupTimeout,
+    );
 
     if (response is! Map) {
       throw Exception('Response pengecekan registrasi tidak valid.');

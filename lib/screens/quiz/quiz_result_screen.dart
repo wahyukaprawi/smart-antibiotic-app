@@ -6,6 +6,7 @@ import 'package:smart_antibiotic/utils/app_assets.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/app_text.dart';
 import '../../utils/custom_button_quiz.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class QuizResultScreen extends StatefulWidget {
   final int quizId;
@@ -45,7 +46,7 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
   }
 
   Future<void> _fetchData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
+    await shimmerMinDelay();
 
     if (!mounted) return;
 

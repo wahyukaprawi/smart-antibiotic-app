@@ -124,100 +124,105 @@ mixin EducationAudioPage<T extends StatefulWidget> on State<T> {
       button: true,
       label: isPlaying ? 'Berhenti membacakan' : 'Dengarkan materi ini',
       excludeSemantics: true,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        focusColor: Colors.transparent,
-        hoverColor: Colors.transparent,
-        highlightColor: Colors.transparent,
-        splashColor: Colors.transparent,
-        onTap: sections.isEmpty ? null : toggleListenAll,
-        child: Ink(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceAccent,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                  color: AppColors.primary,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  isPlaying
-                      ? Icons.volume_up_rounded
-                      : Icons.headphones_rounded,
-                  size: 22,
-                  color: AppColors.textWhite,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isPlaying ? 'Sedang dibacakan…' : 'Dengarkan materi ini',
-                      style: AppTextStyles.bodyMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Text(
-                      '${sections.length} bagian · ± '
-                      '${CustomAudioPlayerBar.formatDuration(total)}',
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (isPlaying)
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          focusColor: Colors.transparent,
+          hoverColor: Colors.transparent,
+          highlightColor: Colors.transparent,
+          splashColor: Colors.transparent,
+          onTap: sections.isEmpty ? null : toggleListenAll,
+          child: Ink(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceAccent,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
                 Container(
-                  height: 32,
-                  padding: const EdgeInsets.only(left: 8, right: 12),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfacePrimary,
-                    borderRadius: BorderRadius.circular(16),
+                  width: 40,
+                  height: 40,
+                  decoration: const BoxDecoration(
+                    color: AppColors.primary,
+                    shape: BoxShape.circle,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                  child: Icon(
+                    isPlaying
+                        ? Icons.volume_up_rounded
+                        : Icons.headphones_rounded,
+                    size: 22,
+                    color: AppColors.textWhite,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.stop_rounded,
-                        size: 18,
-                        color: AppColors.primaryDark,
-                      ),
-                      const SizedBox(width: 4),
                       Text(
-                        'Berhenti',
-                        style: AppTextStyles.bodySmall.copyWith(
+                        isPlaying
+                            ? 'Sedang dibacakan…'
+                            : 'Dengarkan materi ini',
+                        style: AppTextStyles.bodyMedium.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primaryDark,
+                        ),
+                      ),
+                      Text(
+                        '${sections.length} bagian · ± '
+                        '${CustomAudioPlayerBar.formatDuration(total)}',
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: AppColors.textSecondary,
                         ),
                       ),
                     ],
                   ),
-                )
-              else
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: const BoxDecoration(
-                    color: AppColors.surfacePrimary,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.play_arrow_rounded,
-                    size: 22,
-                    color: AppColors.primaryDark,
-                  ),
                 ),
-            ],
+                const SizedBox(width: 8),
+                if (isPlaying)
+                  Container(
+                    height: 32,
+                    padding: const EdgeInsets.only(left: 8, right: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfacePrimary,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.stop_rounded,
+                          size: 18,
+                          color: AppColors.primaryDark,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Berhenti',
+                          style: AppTextStyles.bodySmall.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primaryDark,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: const BoxDecoration(
+                      color: AppColors.surfacePrimary,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.play_arrow_rounded,
+                      size: 22,
+                      color: AppColors.primaryDark,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

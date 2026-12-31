@@ -15,6 +15,7 @@ import '../../utils/custom_button_send.dart';
 import '../../utils/custom_dialog_delete_chat.dart';
 import '../../utils/custom_input_chat_form.dart';
 import '../../utils/custom_typing_indicator.dart';
+import 'package:smart_antibiotic/utils/app_loading.dart';
 
 class ChatbotScreen extends StatefulWidget {
   const ChatbotScreen({super.key});
@@ -44,18 +45,16 @@ class _ChatbotScreenState extends State<ChatbotScreen> {
       });
     });
 
-    _fetchData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fetchData();
+    });
   }
 
   Future<void> _fetchData() async {
-    await Future.delayed(const Duration(milliseconds: 600));
-
-    if (!mounted) return;
-
     final provider = context.read<ChatbotProvider>();
 
     try {
-      await provider.fetchSession();
+      await withMinLoading(provider.fetchSession);
     } finally {
       if (mounted) {
         setState(() {
